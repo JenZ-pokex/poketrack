@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PokéTrack - Premium Foto Album</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PokéTrack Mobile Premium</title>
     <style>
         :root {
             --bg-dark: #0b0f19;
@@ -19,21 +19,29 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); padding: 15px; min-height: 100vh; }
         
-        .container { max-width: 700px; margin: 0 auto; }
+        /* Optimiert für mobiles Scrollen */
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            padding: 10px; 
+            min-height: 100vh;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .container { max-width: 600px; margin: 0 auto; width: 100%; }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #1e293b;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
         }
 
         h1 {
-            font-size: 1.4rem;
+            font-size: 1.2rem;
             background: linear-gradient(45deg, #6366f1, #a855f7);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -41,90 +49,152 @@
 
         .stats-badge {
             background-color: var(--bg-card);
-            padding: 8px 16px;
+            padding: 6px 12px;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             border: 1px solid #22314d;
+            text-align: right;
+            line-height: 1.3;
         }
 
         .input-panel {
             background: var(--bg-card);
-            padding: 15px;
+            padding: 12px;
             border-radius: 10px;
             border: 1px solid #22314d;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .row { display: flex; gap: 10px; }
+        .row { display: flex; gap: 8px; width: 100%; }
+        
+        /* Inputs für Touch-Bedienung optimiert (mindestens 44px Höhe) */
         input, select {
             background: #0b0f19;
             border: 1px solid #22314d;
             color: white;
-            padding: 10px;
+            padding: 12px;
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             flex: 1;
             outline: none;
+            min-height: 44px;
+            width: 100%;
         }
 
         input:focus, select:focus { border-color: var(--accent); }
 
-        .file-input-wrapper { flex: 1; position: relative; }
+        /* Steuerung für Kamera / Datei Auswahl */
+        .photo-options {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .file-input-wrapper { flex: 1; }
+        
         .file-label {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: #0b0f19;
             border: 1px dashed #6366f1;
             color: var(--accent);
-            padding: 10px;
+            padding: 12px 5px;
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 500;
             text-align: center;
             cursor: pointer;
+            min-height: 44px;
         }
-        #card-image { display: none; }
+        
+        .file-label.camera-btn {
+            border-style: solid;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        #card-image, #card-camera { display: none; }
 
         .btn {
             background: var(--accent);
             color: white;
             border: none;
-            padding: 10px 15px;
+            padding: 12px;
             border-radius: 6px;
             font-weight: 600;
+            font-size: 0.95rem;
             cursor: pointer;
+            min-height: 44px;
+            width: 100%;
         }
         .btn:hover { background: var(--accent-hover); }
 
+        /* Ordner-Leiste absolut Mobil-freundlich mit feinem Touch-Scrolling */
         .view-toggle-area {
             display: flex;
-            justify-content: space-between;
+            gap: 10px;
             align-items: center;
             margin-bottom: 15px;
+            width: 100%;
         }
-        .folders-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; width: 100%; }
-        .folder-tab { background-color: #1e293b; border: 1px solid #334155; color: var(--text-muted); padding: 6px 14px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+        
+        .folders-bar { 
+            display: flex; 
+            gap: 6px; 
+            overflow-x: auto; 
+            padding-bottom: 4px; 
+            flex: 1;
+            scrollbar-width: none; /* Versteckt Scrollbalken auf Firefox */
+        }
+        .folders-bar::-webkit-scrollbar { display: none; } /* Versteckt Scrollbalken auf Chrome/Safari */
+        
+        .folder-tab { 
+            background-color: #1e293b; 
+            border: 1px solid #334155; 
+            color: var(--text-muted); 
+            padding: 8px 14px; 
+            border-radius: 20px; 
+            font-size: 0.8rem; 
+            cursor: pointer; 
+            white-space: nowrap;
+        }
         .folder-tab.active { background-color: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
-        .folder-manager-btn { background-color: var(--bg-card); border: 1px solid #22314d; color: var(--text-main); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+        
+        .folder-manager-btn { 
+            background-color: var(--bg-card); 
+            border: 1px solid #22314d; 
+            color: var(--text-main); 
+            padding: 8px 10px; 
+            border-radius: 6px; 
+            font-size: 0.8rem; 
+            cursor: pointer; 
+            white-space: nowrap;
+            min-height: 34px;
+        }
 
-        .search-bar { margin-bottom: 15px; }
+        .search-bar { margin-bottom: 15px; width: 100%; }
 
-        .card-list { display: flex; flex-direction: column; gap: 10px; }
+        /* Karten-Liste perfekt untereinander auf Handys */
+        .card-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        
         .card-item {
             background: var(--bg-card);
             border: 1px solid #22314d;
-            padding: 10px;
+            padding: 8px;
             border-radius: 8px;
             display: flex;
-            gap: 15px;
+            gap: 12px;
             align-items: center;
             position: relative;
+            width: 100%;
         }
 
         .card-thumb-wrapper {
-            width: 55px;
-            height: 75px;
+            width: 50px;
+            height: 68px;
             background: #0c1322;
             border-radius: 4px;
             overflow: hidden;
@@ -135,93 +205,109 @@
             flex-shrink: 0;
         }
         .card-thumb { width: 100%; height: 100%; object-fit: cover; }
-        .card-thumb-placeholder { font-size: 1.2rem; color: var(--text-muted); }
+        .card-thumb-placeholder { font-size: 1.1rem; color: var(--text-muted); }
 
-        .card-info { flex: 1; min-width: 0; padding-right: 35px; }
-        .card-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .card-info { flex: 1; min-width: 0; padding-right: 30px; }
+        .card-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+        .card-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         
-        .badge { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; color: #94a3b8; }
+        .badge { padding: 2px 5px; border-radius: 4px; font-size: 0.65rem; }
         .badge.cond { background: rgba(16, 185, 129, 0.15); color: var(--success); }
         .badge.price { background: rgba(245, 158, 11, 0.15); color: var(--warning); font-weight: 600; }
-        .badge.folder { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+        .badge.folder { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .delete-btn {
-            background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.2rem;
-            position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 5px;
+            background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.3rem;
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%); padding: 8px;
         }
 
+        /* Responsive Modals */
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(5, 8, 16, 0.85); z-index: 1000; justify-content: center; align-items: center; padding: 15px;
+            background-color: rgba(5, 8, 16, 0.9); z-index: 1000; justify-content: center; align-items: center; padding: 10px;
         }
         .modal-content {
             background-color: var(--bg-modal); border: 1px solid #22314d; border-radius: 12px;
-            max-width: 400px; width: 100%; padding: 20px; position: relative; display: flex; flex-direction: column; gap: 15px;
+            max-width: 100%; width: 100%; padding: 18px; position: relative; display: flex; flex-direction: column; gap: 12px;
         }
-        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
-        .copy-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid #1e293b; }
+        .close-modal { position: absolute; top: 8px; right: 12px; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; padding: 5px; }
+        .copy-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 10px 0; border-bottom: 1px solid #1e293b; align-items: center; }
     </style>
 </head>
 <body>
 
     <div class="container">
         <header>
-            <h1>PokéTrack Premium</h1>
-            <div class="stats-badge">Karten: <strong id="total-count">0</strong> | Ausgegeben: <strong id="total-value">0.00 €</strong></div>
+            <h1>PokéTrack Mobile</h1>
+            <div class="stats-badge">Ktn: <strong id="total-count">0</strong><br>Kosten: <strong id="total-value">0.00 €</strong></div>
         </header>
 
+        <!-- INPUT PANEL -->
         <div class="input-panel">
             <div class="row">
                 <input type="text" id="card-name" placeholder="Pokémon Name (z.B. Glurak)" required>
-                <input type="text" id="card-number" placeholder="Nr. (z.B. 151/165)" style="max-width: 110px;">
+                <input type="text" id="card-number" placeholder="Nr. (151/165)" style="max-width: 105px;">
             </div>
             <div class="row">
                 <input type="text" id="card-set" placeholder="Set (z.B. Pokémon 151)">
-                <input type="number" id="card-price" step="0.01" placeholder="Bezahlt (€)" style="max-width: 110px;">
+                <input type="number" id="card-price" step="0.01" placeholder="Bezahlt (€)" style="max-width: 105px;">
             </div>
             <div class="row">
                 <select id="card-condition">
-                    <option value="NM">Near Mint</option>
-                    <option value="EX">Excellent</option>
-                    <option value="LP">Played</option>
+                    <option value="NM">Near Mint (NM)</option>
+                    <option value="EX">Excellent (EX)</option>
+                    <option value="LP">Played (LP)</option>
                 </select>
                 <select id="card-folder">
-                    </select>
+                    <!-- Wird dynamisch gefüllt -->
+                </select>
             </div>
-            <div class="row">
+            
+            <!-- OPTIONEN: DIREKTES FOTO ODER ALBUM -->
+            <div class="photo-options">
                 <div class="file-input-wrapper">
-                    <label for="card-image" id="file-label-text" class="file-label">📸 Foto machen / auswählen</label>
+                    <label for="card-camera" id="camera-label-text" class="file-label camera-btn">📸 Live Foto</label>
+                    <!-- Das "capture" Attribut zwingt mobile Browser, die Kamera direkt zu starten -->
+                    <input type="file" id="card-camera" accept="image/*" capture="environment">
+                </div>
+                <div class="file-input-wrapper">
+                    <label for="card-image" id="file-label-text" class="file-label">🖼️ Galerie</label>
                     <input type="file" id="card-image" accept="image/*">
                 </div>
             </div>
+            
             <button id="add-btn" class="btn">+ Karte eintragen</button>
         </div>
 
+        <!-- ORDNER SEKTION -->
         <div class="view-toggle-area">
             <div class="folders-bar" id="folders-bar"></div>
-            <button id="open-vault-btn" class="folder-manager-btn">⚙️ Ordner verwalten</button>
+            <button id="open-vault-btn" class="folder-manager-btn">⚙️</button>
         </div>
 
+        <!-- SUCHE -->
         <div class="search-bar">
-            <input type="text" id="search-collection" placeholder="Sammlung im aktuellen Ordner durchsuchen...">
+            <input type="text" id="search-collection" placeholder="Im Ordner suchen...">
         </div>
 
+        <!-- LISTE -->
         <div id="collection-list" class="card-list"></div>
     </div>
 
+    <!-- ORDNER MODAL -->
     <div id="vault-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal" id="close-vault-btn">&times;</span>
-            <h3 style="font-size:1.1rem; border-bottom:1px solid #1e293b; padding-bottom:5px;">Ordner verwalten</h3>
+            <h3 style="font-size:1rem; border-bottom:1px solid #1e293b; padding-bottom:5px;">Ordner bearbeiten</h3>
             
             <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="new-folder-name" placeholder="Neuer Ordner-Name...">
-                <button id="create-folder-btn" class="btn" style="padding:5px 15px;">+</button>
+                <input type="text" id="new-folder-name" placeholder="Neuer Name...">
+                <button id="create-folder-btn" class="btn" style="padding:0 15px; width:auto; min-height:44px;">+</button>
             </div>
             
-            <div id="vault-folders-list" style="max-height: 200px; overflow-y: auto;">
-                </div>
+            <div id="vault-folders-list" style="max-height: 200px; overflow-y: auto; margin-top:5px;">
+                <!-- Dynamische Ordnerliste -->
+            </div>
         </div>
     </div>
 
@@ -237,8 +323,12 @@
         const priceInput = document.getElementById('card-price');
         const condInput = document.getElementById('card-condition');
         const folderSelect = document.getElementById('card-folder');
+        
         const imageInput = document.getElementById('card-image');
+        const cameraInput = document.getElementById('card-camera');
         const fileLabelText = document.getElementById('file-label-text');
+        const cameraLabelText = document.getElementById('camera-label-text');
+        
         const addBtn = document.getElementById('add-btn');
         const searchInput = document.getElementById('search-collection');
         const collectionList = document.getElementById('collection-list');
@@ -253,11 +343,10 @@
         const createFolderBtn = document.getElementById('create-folder-btn');
         const vaultFoldersList = document.getElementById('vault-folders-list');
 
-        imageInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
+        // Universeller Bildverarbeiter
+        function processImageFile(file, labelElement, alternativeLabel) {
             if (!file) return;
-
-            fileLabelText.textContent = `⏳ Lädt...`;
+            labelElement.textContent = `⏳ Lädt...`;
 
             const reader = new FileReader();
             reader.onload = function(event) {
@@ -274,13 +363,28 @@
                     
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     
-                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.7);
-                    fileLabelText.textContent = "✅ Foto bereit!";
-                    fileLabelText.style.borderColor = "var(--success)";
-                    fileLabelText.style.color = "var(--success)";
+                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.65);
+                    
+                    // Labels zurücksetzen/bestätigen
+                    labelElement.textContent = "✅ Bereit!";
+                    labelElement.style.borderColor = "var(--success)";
+                    labelElement.style.color = "var(--success)";
+                    
+                    alternativeLabel.textContent = alternativeLabel.id === "camera-label-text" ? "📸 Live Foto" : "🖼️ Galerie";
+                    alternativeLabel.style.borderColor = "#6366f1";
+                    alternativeLabel.style.color = "var(--accent)";
                 };
             };
             reader.readAsDataURL(file);
+        }
+
+        // Listener für beide Foto-Arten
+        cameraInput.addEventListener('change', function(e) {
+            processImageFile(e.target.files[0], cameraLabelText, fileLabelText);
+        });
+
+        imageInput.addEventListener('change', function(e) {
+            processImageFile(e.target.files[0], fileLabelText, cameraLabelText);
         });
 
         function updateDropdowns() {
@@ -305,7 +409,7 @@
             folders.forEach(f => {
                 const tab = document.createElement('button');
                 tab.className = `folder-tab ${activeFolder === f ? 'active' : ''}`;
-                tab.textContent = `📂 ${f}`;
+                tab.textContent = f;
                 tab.onclick = () => { activeFolder = f; renderFoldersBar(); renderCollection(); };
                 foldersBar.appendChild(tab);
             });
@@ -328,7 +432,7 @@
             totalValueEl.textContent = `${totalValue.toFixed(2)} €`;
 
             if (filtered.length === 0) {
-                collectionList.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:0.9rem;">Keine Karten in dieser Ansicht.</div>';
+                collectionList.innerHTML = '<div style="text-align:center; padding:25px; color:var(--text-muted); font-size:0.85rem;">Keine Karten vorhanden.</div>';
                 return;
             }
 
@@ -337,16 +441,15 @@
                 itemEl.className = 'card-item';
                 itemEl.innerHTML = `
                     <div class="card-thumb-wrapper">
-                        ${item.image ? `<img src="${item.image}" class="card-thumb" alt="Kartenfoto">` : `<div class="card-thumb-placeholder">🃏</div>`}
+                        ${item.image ? `<img src="${item.image}" class="card-thumb" alt="Foto">` : `<div class="card-thumb-placeholder">🃏</div>`}
                     </div>
                     <div class="card-info">
                         <div class="card-name">${item.name}</div>
                         <div class="card-meta">
-                            ${item.number ? `<span>Nr. ${item.number}</span>` : ''}
-                            ${item.set ? `<span style="color:#94a3b8">${item.set}</span>` : ''}
+                            ${item.number ? `<span>#${item.number}</span>` : ''}
                             <span class="badge cond">${item.condition}</span>
                             <span class="badge folder">${item.folder}</span>
-                            ${item.price > 0 ? `<span class="badge price">${item.price.toFixed(2)} € gekostet</span>` : ''}
+                            ${item.price > 0 ? `<span class="badge price">${item.price.toFixed(2)} €</span>` : ''}
                         </div>
                     </div>
                     <button class="delete-btn" onclick="removeCard('${item.id}')">✕</button>
@@ -357,7 +460,7 @@
 
         addBtn.addEventListener('click', () => {
             const name = nameInput.value.trim();
-            if (!name) return alert('Bitte gib einen Namen ein!');
+            if (!name) return alert('Bitte Namen eingeben!');
 
             const newCard = {
                 id: Date.now().toString(), 
@@ -373,23 +476,32 @@
             myCollection.unshift(newCard);
             localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
             
+            // Zurücksetzen
             nameInput.value = '';
             numInput.value = '';
             setInput.value = '';
             priceInput.value = '';
             currentBase64Image = "";
-            fileLabelText.textContent = "📸 Foto machen / auswählen";
+            
+            cameraLabelText.textContent = "📸 Live Foto";
+            cameraLabelText.style.borderColor = "#6366f1";
+            cameraLabelText.style.color = "var(--accent)";
+            fileLabelText.textContent = "🖼️ Galerie";
             fileLabelText.style.borderColor = "#6366f1";
             fileLabelText.style.color = "var(--accent)";
+            
             imageInput.value = "";
+            cameraInput.value = "";
             
             renderCollection();
         });
 
         window.removeCard = function(id) {
-            myCollection = myCollection.filter(item => item.id !== id);
-            localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
-            renderCollection();
+            if(confirm("Karte löschen?")) {
+                myCollection = myCollection.filter(item => item.id !== id);
+                localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
+                renderCollection();
+            }
         };
 
         function renderVaultFolders() {
@@ -415,7 +527,7 @@
         });
 
         window.deleteFolder = function(folderName) {
-            if (confirm(`Möchtest du den Ordner "${folderName}" wirklich löschen?`)) {
+            if (confirm(`Ordner "${folderName}" löschen?`)) {
                 folders = folders.filter(f => f !== folderName);
                 if(folders.length === 0) folders = ['Hauptalbum']; 
                 
