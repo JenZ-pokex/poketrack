@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéTrack - Premium Foto Album</title>
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: #161f30;
+            --bg-modal: #0f172a;
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); padding: 15px; min-height: 100vh; }
+        
+        .container { max-width: 700px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(45deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-badge {
+            background-color: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid #22314d;
+        }
+
+        .input-panel {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #22314d;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row { display: flex; gap: 10px; }
+        input, select {
+            background: #0b0f19;
+            border: 1px solid #22314d;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            flex: 1;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .file-input-wrapper { flex: 1; position: relative; }
+        .file-label {
+            display: block;
+            background: #0b0f19;
+            border: 1px dashed #6366f1;
+            color: var(--accent);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        #card-image { display: none; }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn:hover { background: var(--accent-hover); }
+
+        .view-toggle-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .folders-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; width: 100%; }
+        .folder-tab { background-color: #1e293b; border: 1px solid #334155; color: var(--text-muted); padding: 6px 14px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+        .folder-tab.active { background-color: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
+        .folder-manager-btn { background-color: var(--bg-card); border: 1px solid #22314d; color: var(--text-main); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+
+        .search-bar { margin-bottom: 15px; }
+
+        .card-list { display: flex; flex-direction: column; gap: 10px; }
+        .card-item {
+            background: var(--bg-card);
+            border: 1px solid #22314d;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            position: relative;
+        }
+
+        .card-thumb-wrapper {
+            width: 55px;
+            height: 75px;
+            background: #0c1322;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #1e293b;
+            flex-shrink: 0;
+        }
+        .card-thumb { width: 100%; height: 100%; object-fit: cover; }
+        .card-thumb-placeholder { font-size: 1.2rem; color: var(--text-muted); }
+
+        .card-info { flex: 1; min-width: 0; padding-right: 35px; }
+        .card-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        
+        .badge { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; color: #94a3b8; }
+        .badge.cond { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .badge.price { background: rgba(245, 158, 11, 0.15); color: var(--warning); font-weight: 600; }
+        .badge.folder { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+
+        .delete-btn {
+            background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.2rem;
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding: 5px;
+        }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(5, 8, 16, 0.85); z-index: 1000; justify-content: center; align-items: center; padding: 15px;
+        }
+        .modal-content {
+            background-color: var(--bg-modal); border: 1px solid #22314d; border-radius: 12px;
+            max-width: 400px; width: 100%; padding: 20px; position: relative; display: flex; flex-direction: column; gap: 15px;
+        }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+        .copy-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid #1e293b; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>PokéTrack Premium</h1>
+            <div class="stats-badge">Karten: <strong id="total-count">0</strong> | Ausgegeben: <strong id="total-value">0.00 €</strong></div>
+        </header>
+
+        <div class="input-panel">
+            <div class="row">
+                <input type="text" id="card-name" placeholder="Pokémon Name (z.B. Glurak)" required>
+                <input type="text" id="card-number" placeholder="Nr. (z.B. 151/165)" style="max-width: 110px;">
+            </div>
+            <div class="row">
+                <input type="text" id="card-set" placeholder="Set (z.B. Pokémon 151)">
+                <input type="number" id="card-price" step="0.01" placeholder="Bezahlt (€)" style="max-width: 110px;">
+            </div>
+            <div class="row">
+                <select id="card-condition">
+                    <option value="NM">Near Mint</option>
+                    <option value="EX">Excellent</option>
+                    <option value="LP">Played</option>
+                </select>
+                <select id="card-folder">
+                    </select>
+            </div>
+            <div class="row">
+                <div class="file-input-wrapper">
+                    <label for="card-image" id="file-label-text" class="file-label">📸 Foto machen / auswählen</label>
+                    <input type="file" id="card-image" accept="image/*">
+                </div>
+            </div>
+            <button id="add-btn" class="btn">+ Karte eintragen</button>
+        </div>
+
+        <div class="view-toggle-area">
+            <div class="folders-bar" id="folders-bar"></div>
+            <button id="open-vault-btn" class="folder-manager-btn">⚙️ Ordner verwalten</button>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="search-collection" placeholder="Sammlung im aktuellen Ordner durchsuchen...">
+        </div>
+
+        <div id="collection-list" class="card-list"></div>
+    </div>
+
+    <div id="vault-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-vault-btn">&times;</span>
+            <h3 style="font-size:1.1rem; border-bottom:1px solid #1e293b; padding-bottom:5px;">Ordner verwalten</h3>
+            
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="text" id="new-folder-name" placeholder="Neuer Ordner-Name...">
+                <button id="create-folder-btn" class="btn" style="padding:5px 15px;">+</button>
+            </div>
+            
+            <div id="vault-folders-list" style="max-height: 200px; overflow-y: auto;">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        let myCollection = JSON.parse(localStorage.getItem('poke_premium_collection')) || [];
+        let folders = JSON.parse(localStorage.getItem('poke_premium_folders')) || ['Hauptalbum', 'Tauschkarten'];
+        let activeFolder = 'Alle';
+        let currentBase64Image = "";
+
+        const nameInput = document.getElementById('card-name');
+        const numInput = document.getElementById('card-number');
+        const setInput = document.getElementById('card-set');
+        const priceInput = document.getElementById('card-price');
+        const condInput = document.getElementById('card-condition');
+        const folderSelect = document.getElementById('card-folder');
+        const imageInput = document.getElementById('card-image');
+        const fileLabelText = document.getElementById('file-label-text');
+        const addBtn = document.getElementById('add-btn');
+        const searchInput = document.getElementById('search-collection');
+        const collectionList = document.getElementById('collection-list');
+        const totalCountEl = document.getElementById('total-count');
+        const totalValueEl = document.getElementById('total-value');
+        
+        const foldersBar = document.getElementById('folders-bar');
+        const vaultModal = document.getElementById('vault-modal');
+        const openVaultBtn = document.getElementById('open-vault-btn');
+        const closeVaultBtn = document.getElementById('close-vault-btn');
+        const newFolderName = document.getElementById('new-folder-name');
+        const createFolderBtn = document.getElementById('create-folder-btn');
+        const vaultFoldersList = document.getElementById('vault-folders-list');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileLabelText.textContent = `⏳ Lädt...`;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    const maxW = 200; 
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    currentBase64Image = canvas.toDataURL('image/jpeg', 0.7);
+                    fileLabelText.textContent = "✅ Foto bereit!";
+                    fileLabelText.style.borderColor = "var(--success)";
+                    fileLabelText.style.color = "var(--success)";
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function updateDropdowns() {
+            folderSelect.innerHTML = '';
+            folders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f;
+                opt.textContent = f;
+                folderSelect.appendChild(opt);
+            });
+        }
+
+        function renderFoldersBar() {
+            foldersBar.innerHTML = '';
+            
+            const allTab = document.createElement('button');
+            allTab.className = `folder-tab ${activeFolder === 'Alle' ? 'active' : ''}`;
+            allTab.textContent = `📁 Alle`;
+            allTab.onclick = () => { activeFolder = 'Alle'; renderFoldersBar(); renderCollection(); };
+            foldersBar.appendChild(allTab);
+
+            folders.forEach(f => {
+                const tab = document.createElement('button');
+                tab.className = `folder-tab ${activeFolder === f ? 'active' : ''}`;
+                tab.textContent = `📂 ${f}`;
+                tab.onclick = () => { activeFolder = f; renderFoldersBar(); renderCollection(); };
+                foldersBar.appendChild(tab);
+            });
+        }
+
+        function renderCollection() {
+            collectionList.innerHTML = '';
+            let totalValue = 0;
+            const filterText = searchInput.value.toLowerCase();
+
+            const filtered = myCollection.filter(item => {
+                const matchesFolder = (activeFolder === 'Alle' || item.folder === activeFolder);
+                const searchString = `${item.name} ${item.set} ${item.number}`.toLowerCase();
+                const matchesSearch = searchString.includes(filterText);
+                return matchesFolder && matchesSearch;
+            });
+
+            myCollection.forEach(item => { totalValue += (item.price || 0); });
+            totalCountEl.textContent = myCollection.length;
+            totalValueEl.textContent = `${totalValue.toFixed(2)} €`;
+
+            if (filtered.length === 0) {
+                collectionList.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:0.9rem;">Keine Karten in dieser Ansicht.</div>';
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'card-item';
+                itemEl.innerHTML = `
+                    <div class="card-thumb-wrapper">
+                        ${item.image ? `<img src="${item.image}" class="card-thumb" alt="Kartenfoto">` : `<div class="card-thumb-placeholder">🃏</div>`}
+                    </div>
+                    <div class="card-info">
+                        <div class="card-name">${item.name}</div>
+                        <div class="card-meta">
+                            ${item.number ? `<span>Nr. ${item.number}</span>` : ''}
+                            ${item.set ? `<span style="color:#94a3b8">${item.set}</span>` : ''}
+                            <span class="badge cond">${item.condition}</span>
+                            <span class="badge folder">${item.folder}</span>
+                            ${item.price > 0 ? `<span class="badge price">${item.price.toFixed(2)} € gekostet</span>` : ''}
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="removeCard('${item.id}')">✕</button>
+                `;
+                collectionList.appendChild(itemEl);
+            });
+        }
+
+        addBtn.addEventListener('click', () => {
+            const name = nameInput.value.trim();
+            if (!name) return alert('Bitte gib einen Namen ein!');
+
+            const newCard = {
+                id: Date.now().toString(), 
+                name: name,
+                number: numInput.value.trim(),
+                set: setInput.value.trim(),
+                price: parseFloat(priceInput.value) || 0,
+                condition: condInput.value,
+                folder: folderSelect.value,
+                image: currentBase64Image
+            };
+
+            myCollection.unshift(newCard);
+            localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
+            
+            nameInput.value = '';
+            numInput.value = '';
+            setInput.value = '';
+            priceInput.value = '';
+            currentBase64Image = "";
+            fileLabelText.textContent = "📸 Foto machen / auswählen";
+            fileLabelText.style.borderColor = "#6366f1";
+            fileLabelText.style.color = "var(--accent)";
+            imageInput.value = "";
+            
+            renderCollection();
+        });
+
+        window.removeCard = function(id) {
+            myCollection = myCollection.filter(item => item.id !== id);
+            localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
+            renderCollection();
+        };
+
+        function renderVaultFolders() {
+            vaultFoldersList.innerHTML = '';
+            folders.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'copy-row';
+                div.innerHTML = `<span>📂 ${f}</span><button class="delete-btn" style="position:static; transform:none;" onclick="deleteFolder('${f}')">✕</button>`;
+                vaultFoldersList.appendChild(div);
+            });
+        }
+
+        createFolderBtn.addEventListener('click', () => {
+            const name = newFolderName.value.trim();
+            if (name && !folders.includes(name)) {
+                folders.push(name);
+                localStorage.setItem('poke_premium_folders', JSON.stringify(folders));
+                newFolderName.value = '';
+                renderVaultFolders();
+                renderFoldersBar();
+                updateDropdowns();
+            }
+        });
+
+        window.deleteFolder = function(folderName) {
+            if (confirm(`Möchtest du den Ordner "${folderName}" wirklich löschen?`)) {
+                folders = folders.filter(f => f !== folderName);
+                if(folders.length === 0) folders = ['Hauptalbum']; 
+                
+                myCollection.forEach(item => {
+                    if (item.folder === folderName) item.folder = folders[0];
+                });
+                
+                localStorage.setItem('poke_premium_folders', JSON.stringify(folders));
+                localStorage.setItem('poke_premium_collection', JSON.stringify(myCollection));
+                
+                if(activeFolder === folderName) activeFolder = 'Alle';
+                
+                renderVaultFolders();
+                renderFoldersBar();
+                updateDropdowns();
+                renderCollection();
+            }
+        };
+
+        openVaultBtn.addEventListener('click', () => { renderVaultFolders(); vaultModal.style.display = 'flex'; });
+        closeVaultBtn.addEventListener('click', () => vaultModal.style.display = 'none');
+        window.addEventListener('click', (e) => { if(e.target === vaultModal) vaultModal.style.display = 'none'; });
+        
+        searchInput.addEventListener('input', renderCollection);
+
+        updateDropdowns();
+        renderFoldersBar();
+        renderCollection();
+    </script>
+</body>
+</html>
